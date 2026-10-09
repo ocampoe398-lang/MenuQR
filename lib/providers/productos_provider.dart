@@ -1,4 +1,4 @@
-﻿import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/producto.dart';
 import '../services/storage_service.dart';
 import 'auth_provider.dart';
@@ -17,6 +17,12 @@ final productosProvider = StreamProvider<List<Producto>>((ref) {
   }
   final firestoreService = ref.watch(firestoreServiceProvider);
   return firestoreService.streamProductos(user.uid);
+});
+
+/// Stream de los productos para un usuario específico (acceso público).
+final productosClienteProvider = StreamProvider.family<List<Producto>, String>((ref, uid) {
+  final firestoreService = ref.watch(firestoreServiceProvider);
+  return firestoreService.streamProductos(uid);
 });
 
 /// Contador de productos activos/disponibles.

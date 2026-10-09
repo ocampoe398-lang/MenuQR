@@ -246,6 +246,13 @@ class _EditarProductoScreenState extends ConsumerState<EditarProductoScreen> {
                                     height: 140,
                                     width: double.infinity,
                                     fit: BoxFit.cover,
+                                    errorBuilder: (c, e, s) => Container(
+                                      height: 140,
+                                      color: Colors.grey.shade200,
+                                      child: const Center(
+                                        child: Icon(Icons.broken_image, color: Colors.grey, size: 40),
+                                      ),
+                                    ),
                                   ),
                                 )
                               else
@@ -308,30 +315,12 @@ class _EditarProductoScreenState extends ConsumerState<EditarProductoScreen> {
                               loading: () => const Center(child: LinearProgressIndicator()),
                               error: (_, __) => const Text('Error al cargar categorías'),
                               data: (categorias) {
-                                if (categorias.isEmpty) {
-                                  return OutlinedButton.icon(
-                                    style: OutlinedButton.styleFrom(
-                                      padding: const EdgeInsets.symmetric(vertical: 16),
-                                      side: const BorderSide(color: Colors.redAccent),
-                                      foregroundColor: Colors.redAccent,
-                                    ),
-                                    icon: const Icon(Icons.warning_amber_rounded),
-                                    label: const Text('Creá una categoría primero'),
-                                    onPressed: () {
-                                      Navigator.of(context).pop();
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(content: Text('Andá a "Categorías" y agregá al menos una antes de crear productos.')),
-                                      );
-                                    },
-                                  );
-                                }
-
                                 if (_categoriaSeleccionadaId == null && categorias.isNotEmpty) {
                                   _categoriaSeleccionadaId = categorias.first.id;
                                 }
 
                                 return DropdownButtonFormField<String>(
-                                  value: categorias.any((c) => c.id == _categoriaSeleccionadaId)
+                                  initialValue: categorias.any((c) => c.id == _categoriaSeleccionadaId)
                                       ? _categoriaSeleccionadaId
                                       : null,
                                   decoration: const InputDecoration(

@@ -1,4 +1,4 @@
-﻿import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/categoria.dart';
 import '../services/firestore_service.dart';
 import 'auth_provider.dart';
@@ -16,6 +16,12 @@ final categoriasProvider = StreamProvider<List<Categoria>>((ref) {
   }
   final firestoreService = ref.watch(firestoreServiceProvider);
   return firestoreService.streamCategorias(user.uid);
+});
+
+/// Stream de las categorías para un usuario específico (acceso público).
+final categoriasClienteProvider = StreamProvider.family<List<Categoria>, String>((ref, uid) {
+  final firestoreService = ref.watch(firestoreServiceProvider);
+  return firestoreService.streamCategorias(uid);
 });
 
 /// Contador de categorías activas.

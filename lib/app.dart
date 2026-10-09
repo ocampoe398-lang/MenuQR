@@ -22,6 +22,18 @@ class MenuQRApp extends ConsumerWidget {
         ),
         useMaterial3: true,
       ),
+      onGenerateRoute: (settings) {
+        if (settings.name != null) {
+          final uri = Uri.parse(settings.name!);
+          if (uri.pathSegments.length == 2 && uri.pathSegments.first == 'menu') {
+            final uid = uri.pathSegments[1];
+            return MaterialPageRoute(
+              builder: (context) => MenuPublicScreen(uid: uid),
+            );
+          }
+        }
+        return null;
+      },
       home: estadoAuth.when(
         // Cargando estado de auth (splash implícito)
         loading: () => const Scaffold(
