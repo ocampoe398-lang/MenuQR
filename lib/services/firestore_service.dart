@@ -1,9 +1,38 @@
-﻿import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/categoria.dart';
 import '../models/producto.dart';
+import '../models/usuario.dart';
 
 class FirestoreService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
+  // -------------------------------------------------------------
+  // ADMINISTRACIÓN GLOBAL
+  // -------------------------------------------------------------
+  
+  /// Retorna todos los usuarios registrados en la plataforma.
+  Stream<List<Usuario>> streamTodosLosUsuarios() {
+    return _firestore
+        .collection('usuarios')
+        .snapshots()
+        .map((snapshot) {
+      final usuarios = snapshot.docs.map((doc) => Usuario.fromDoc(doc)).toList();
+      // Ordenamos localmente para que los usuarios antiguos que quizá no 
+      // tenían bien configurado el campo createdAt no desaparezcan de la lista.
+      usuarios.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      return usuarios;
+    });
+  }
+
+  /// Cambia el estado de una cuenta (Activa / Bloqueada)
+  Future<void> toggleEstadoUsuario(String uid, bool activo) async {
+    await _firestore.collection('usuarios').doc(uid).update({'activo': activo});
+  }
+
+  /// Elimina los datos del usuario (Soft-delete comercial)
+  Future<void> eliminarUsuario(String uid) async {
+    await _firestore.collection('usuarios').doc(uid).delete();
+  }
 
   // -------------------------------------------------------------
   // CATEGORÍAS

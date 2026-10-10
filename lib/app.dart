@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'providers/auth_provider.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/crm/menu_grid_screen.dart';
+import 'screens/crm/menu_public_screen.dart';
+import 'screens/sysadmin/sysadmin_wrapper.dart';
 
 class MenuQRApp extends ConsumerWidget {
   const MenuQRApp({super.key});
@@ -25,10 +27,19 @@ class MenuQRApp extends ConsumerWidget {
       onGenerateRoute: (settings) {
         if (settings.name != null) {
           final uri = Uri.parse(settings.name!);
+          
+          // Menú público
           if (uri.pathSegments.length == 2 && uri.pathSegments.first == 'menu') {
             final uid = uri.pathSegments[1];
             return MaterialPageRoute(
               builder: (context) => MenuPublicScreen(uid: uid),
+            );
+          }
+          
+          // Portal de Administración Global (Oculto)
+          if (uri.pathSegments.isNotEmpty && uri.pathSegments.first == 'panel-maestro-96x') {
+            return MaterialPageRoute(
+              builder: (context) => const SysadminWrapper(),
             );
           }
         }

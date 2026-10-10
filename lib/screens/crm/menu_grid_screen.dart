@@ -20,7 +20,34 @@ class MenuGridScreen extends ConsumerWidget {
     final totalCategorias = ref.watch(totalCategoriasActivasProvider);
     final totalProductos = ref.watch(totalProductosActivosProvider);
 
-    return Scaffold(
+    return perfilAsync.when(
+      loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
+      error: (e, st) => Scaffold(body: Center(child: Text('Error: $e'))),
+      data: (perfil) {
+        // 1. Si no hay perfil en la base de datos (fue eliminado por el admin)
+        if (perfil == null) {
+          return _buildLockScreen(
+            context, 
+            authService, 
+            Icons.delete_forever, 
+            'CUENTA ELIMINADA', 
+            'Esta cuenta ha sido eliminada permanentemente del sistema.',
+          );
+        }
+
+        // 2. Si el perfil existe pero está desactivado (bloqueado por el admin)
+        if (!perfil.activo) {
+          return _buildLockScreen(
+            context, 
+            authService, 
+            Icons.block, 
+            'CUENTA SUSPENDIDA', 
+            'Comunícate con soporte para más información.',
+          );
+        }
+
+        // 3. Si todo está en orden, mostramos el Dashboard normal
+        return Scaffold(
       backgroundColor: const Color(0xFFF9FAF8),
       appBar: AppBar(
         title: const Text(
@@ -266,6 +293,35 @@ class MenuGridScreen extends ConsumerWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+      },
+    );
+  }
+
+  Widget _buildLockScreen(BuildContext context, authService, IconData icon, String title, String subtitle) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, color: Colors.red, size: 80),
+            const SizedBox(height: 16),
+            Text(
+              title,
+              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            Text(subtitle),
+            const SizedBox(height: 24),
+            ElevatedButton.icon(
+              onPressed: () => authService.cerrarSesion(),
+              icon: const Icon(Icons.logout),
+              label: const Text('Cerrar Sesión'),
+            ),
+          ],
         ),
       ),
     );
