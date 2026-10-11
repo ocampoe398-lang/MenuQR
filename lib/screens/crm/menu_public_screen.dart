@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../models/categoria.dart';
 import '../../models/producto.dart';
+import '../../models/usuario.dart';
+import '../../providers/auth_provider.dart';
 import '../../providers/categorias_provider.dart';
 import '../../providers/productos_provider.dart';
 import '../../utils/formato.dart';
@@ -28,6 +30,30 @@ class _MenuPublicScreenState extends ConsumerState<MenuPublicScreen> {
         ? ref.watch(productosClienteProvider(widget.uid!))
         : ref.watch(productosProvider);
 
+    final perfilAsync = widget.uid != null 
+        ? ref.watch(perfilRestaurantePublicoProvider(widget.uid!))
+        : const AsyncValue<Usuario?>.data(null);
+    final perfil = perfilAsync.value;
+
+    // Si el menú tiene un UID y ya cargó su estado comercial:
+    if (widget.uid != null && perfilAsync.hasValue) {
+      if (perfil == null || !perfil.activo) {
+        return _buildMenuPausadoScreen(
+          titulo: 'Menú No Disponible',
+          mensaje: 'Este establecimiento ha pausado su carta digital temporalmente. Por favor consulta con el personal del local.',
+        );
+      }
+
+      final ahora = DateTime.now();
+      final vencimiento = perfil.planVencimiento ?? perfil.createdAt.add(const Duration(days: 7));
+      if (ahora.isAfter(vencimiento)) {
+        return _buildMenuPausadoScreen(
+          titulo: 'Carta Digital en Pausa',
+          mensaje: 'La carta digital de este local se encuentra temporalmente pausada. Consulta con el personal de mesa.',
+        );
+      }
+    }
+
     // Solo categorías activas
     final List<Categoria> categorias = (categoriasAsync.value ?? [])
         .where((c) => c.activa)
@@ -49,8 +75,12 @@ class _MenuPublicScreenState extends ConsumerState<MenuPublicScreen> {
         ? categorias
         : categorias.where((c) => c.id == _filtroCategoriaId).toList();
 
+    final tituloBarra = perfil?.nombreNegocio.isNotEmpty == true
+        ? perfil!.nombreNegocio
+        : 'Menú Digital';
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Menú Público')),
+      appBar: AppBar(title: Text(tituloBarra)),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 850),
@@ -202,6 +232,58 @@ class _MenuPublicScreenState extends ConsumerState<MenuPublicScreen> {
                 ),
               ],
             ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMenuPausadoScreen({required String titulo, required String mensaje}) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFF9FAF8),
+      appBar: AppBar(title: const Text('Menú Digital')),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: Colors.amber.shade50,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.store_mall_directory_outlined,
+                  size: 64,
+                  color: Colors.amber.shade800,
+                ),
+              ),
+              const SizedBox(height: 24),
+              Text(
+                titulo,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF1E1E2C),
+                ),
+              ),
+              const SizedBox(height: 12),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 400),
+                child: Text(
+                  mensaje,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 15,
+                    color: Colors.grey.shade600,
+                    height: 1.4,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

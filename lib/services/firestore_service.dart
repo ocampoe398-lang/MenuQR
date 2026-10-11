@@ -34,6 +34,19 @@ class FirestoreService {
     await _firestore.collection('usuarios').doc(uid).delete();
   }
 
+  /// Extiende la fecha de vencimiento y plan de un usuario
+  Future<void> extenderSuscripcion(
+    String uid,
+    DateTime nuevaFecha, {
+    String plan = 'activo',
+  }) async {
+    await _firestore.collection('usuarios').doc(uid).update({
+      'planVencimiento': Timestamp.fromDate(nuevaFecha),
+      'plan': plan,
+      'activo': true,
+    });
+  }
+
   // -------------------------------------------------------------
   // CATEGORÍAS
   // -------------------------------------------------------------

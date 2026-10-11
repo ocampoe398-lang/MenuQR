@@ -42,6 +42,7 @@ class AuthService {
     final usuario = resultado.user!;
 
     // 2. Crear documento en Firestore
+    final ahora = DateTime.now();
     await _firestore.collection('usuarios').doc(usuario.uid).set(
           Usuario(
             uid: usuario.uid,
@@ -49,9 +50,10 @@ class AuthService {
             email: email.trim(),
             nombreNegocio: nombreNegocio.trim(),
             logoUrl: '',
-            createdAt: DateTime.now(),
+            createdAt: ahora,
             activo: true,
-            plan: 'free',
+            plan: 'prueba',
+            planVencimiento: ahora.add(const Duration(days: 7)),
           ).toJson(),
         );
 

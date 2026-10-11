@@ -1,4 +1,4 @@
-﻿import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -21,6 +21,15 @@ final usuarioProfileProvider = StreamProvider<Usuario?>((ref) {
   return FirebaseFirestore.instance
       .collection('usuarios')
       .doc(user.uid)
+      .snapshots()
+      .map((doc) => doc.exists ? Usuario.fromDoc(doc) : null);
+});
+
+/// Stream con los datos del perfil público de un restaurante por su UID.
+final perfilRestaurantePublicoProvider = StreamProvider.family<Usuario?, String>((ref, uid) {
+  return FirebaseFirestore.instance
+      .collection('usuarios')
+      .doc(uid)
       .snapshots()
       .map((doc) => doc.exists ? Usuario.fromDoc(doc) : null);
 });

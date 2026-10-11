@@ -26,17 +26,22 @@ class Usuario {
   /// Crea un Usuario desde un documento de Firestore.
   factory Usuario.fromDoc(DocumentSnapshot doc) {
     final datos = doc.data() as Map<String, dynamic>;
+    final planRaw = datos['plan'] as String? ?? 'prueba';
+    final planFinal = (planRaw == 'free') ? 'prueba' : planRaw;
+    final fechaCreacion = (datos['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now();
+    final fechaVencimiento = (datos['planVencimiento'] as Timestamp?)?.toDate() ??
+        fechaCreacion.add(const Duration(days: 7));
+
     return Usuario(
       uid: doc.id,
       nombre: datos['nombre'] as String? ?? '',
       email: datos['email'] as String? ?? '',
       nombreNegocio: datos['nombreNegocio'] as String? ?? '',
       logoUrl: datos['logoUrl'] as String? ?? '',
-      createdAt: (datos['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
+      createdAt: fechaCreacion,
       activo: datos['activo'] as bool? ?? true,
-      plan: datos['plan'] as String? ?? 'free',
-      planVencimiento:
-          (datos['planVencimiento'] as Timestamp?)?.toDate(),
+      plan: planFinal,
+      planVencimiento: fechaVencimiento,
     );
   }
 

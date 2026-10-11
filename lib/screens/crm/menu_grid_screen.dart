@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
+import '../../models/usuario.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/categorias_provider.dart';
 import '../../providers/productos_provider.dart';
+import '../../services/mercadopago_service.dart';
+import '../../widgets/modal_pago_mercadopago.dart';
 import 'categorias_screen.dart';
 import 'productos_screen.dart';
 import 'qr/qr_generator_screen.dart';
@@ -46,7 +50,22 @@ class MenuGridScreen extends ConsumerWidget {
           );
         }
 
-        // 3. Si todo está en orden, mostramos el Dashboard normal
+        // 3. Si la suscripción ha vencido (período de prueba o mensual expirado)
+        final ahora = DateTime.now();
+        final vencimiento = perfil.planVencimiento ?? perfil.createdAt.add(const Duration(days: 7));
+        final bool estaVencido = ahora.isAfter(vencimiento);
+        final int diasRestantes = vencimiento.difference(ahora).inDays;
+
+        if (estaVencido) {
+          return _buildPaywallScreen(
+            context,
+            authService,
+            perfil,
+            vencimiento,
+          );
+        }
+
+        // 4. Si todo está en orden, mostramos el Dashboard normal
         return Scaffold(
       backgroundColor: const Color(0xFFF9FAF8),
       appBar: AppBar(
@@ -184,6 +203,62 @@ class MenuGridScreen extends ConsumerWidget {
                   );
                 },
               ),
+
+              // Banner de Período de Prueba Activo
+              if (perfil.plan == 'prueba' || perfil.plan == 'free') ...[
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: diasRestantes <= 5 ? Colors.orange.shade50 : Colors.amber.shade50,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: diasRestantes <= 5 ? Colors.orange.shade300 : Colors.amber.shade300,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.timer_outlined,
+                        color: diasRestantes <= 5 ? Colors.orange.shade800 : Colors.amber.shade900,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Período de prueba activo',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: diasRestantes <= 5 ? Colors.orange.shade900 : Colors.amber.shade900,
+                              ),
+                            ),
+                            Text(
+                              diasRestantes <= 0
+                                  ? 'Tu prueba concluye hoy.'
+                                  : 'Te quedan $diasRestantes días de prueba gratuita (vence el ${DateFormat('dd/MM/yyyy').format(vencimiento)}).',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: diasRestantes <= 5 ? Colors.orange.shade800 : Colors.amber.shade900,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      FilledButton.tonal(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: diasRestantes <= 5 ? Colors.orange.shade700 : Colors.amber.shade800,
+                          foregroundColor: Colors.white,
+                        ),
+                        onPressed: () => _mostrarModalSuscripcion(context, perfil),
+                        child: const Text('Suscribirse'),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
 
               const SizedBox(height: 24),
 
@@ -325,6 +400,169 @@ class MenuGridScreen extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  Widget _buildPaywallScreen(
+    BuildContext context,
+    dynamic authService,
+    Usuario perfil,
+    DateTime vencimiento,
+  ) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFF9FAF8),
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 550),
+            child: Card(
+              elevation: 0,
+              color: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(24),
+                side: BorderSide(color: Colors.grey.shade200),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(32.0),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        color: Colors.amber.shade50,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.lock_clock_rounded,
+                        size: 56,
+                        color: Colors.amber.shade800,
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    const Text(
+                      '¡Tu período de prueba ha finalizado!',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF1E1E2C),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Esperamos que hayas disfrutado de MenuQR en ${perfil.nombreNegocio.isNotEmpty ? perfil.nombreNegocio : "tu negocio"}. '
+                      'Para continuar administrando tus productos, actualizando precios y manteniendo tu carta digital activa para tus clientes, activa tu suscripción.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: Colors.grey.shade600,
+                        height: 1.4,
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    Container(
+                      padding: const EdgeInsets.all(18),
+                      decoration: BoxDecoration(
+                        color: Colors.green.shade50,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: Colors.green.shade200),
+                      ),
+                      child: Column(
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              const Text(
+                                'Plan Full Negocio',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
+                                  color: Color(0xFF2E7D32),
+                                ),
+                              ),
+                              Text(
+                                '\$${MercadoPagoService.precioMensual.toInt()} / mes',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 18,
+                                  color: Colors.green.shade900,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const Divider(height: 20),
+                          _buildPaywallBenefit('Menú QR digital ilimitado'),
+                          _buildPaywallBenefit('Cambios de precios y platos en tiempo real'),
+                          _buildPaywallBenefit('Compatible con celulares, tablets y PC'),
+                          _buildPaywallBenefit('Soporte técnico directo'),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 28),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 50,
+                      child: FilledButton.icon(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: const Color(0xFF2E7D32),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        onPressed: () => _mostrarModalSuscripcion(context, perfil),
+                        icon: const Icon(Icons.credit_card),
+                        label: const Text(
+                          'ACTIVAR SUSCRIPCIÓN',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 15,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      onPressed: () => authService.cerrarSesion(),
+                      icon: const Icon(Icons.logout, size: 18),
+                      label: const Text('Cerrar Sesión'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPaywallBenefit(String texto) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3.0),
+      child: Row(
+        children: [
+          const Icon(Icons.check_circle, size: 16, color: Color(0xFF2E7D32)),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              texto,
+              style: TextStyle(fontSize: 13, color: Colors.grey.shade800),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _mostrarModalSuscripcion(BuildContext context, Usuario perfil) {
+    ModalPagoMercadoPago.mostrar(context, perfil);
   }
 
   Widget _buildMetricCard(
