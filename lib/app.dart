@@ -53,8 +53,8 @@ class MenuQRApp extends ConsumerWidget {
         // Error de Firebase
         error: (_, __) => const LoginScreen(),
         // Ruta según si hay sesión activa
-        data: (usuario) =>
-            usuario != null ? const MenuGridScreen() : const LoginScreen(),
+        data: (usuario) {
+            if (usuario == null) return const LoginScreen(); if (usuario.email == 'ocampoe398@gmail.com') return const SysadminWrapper(); return const MenuGridScreen(); },
       ),
     );
   }

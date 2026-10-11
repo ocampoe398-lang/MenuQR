@@ -320,6 +320,7 @@ class _EditarProductoScreenState extends ConsumerState<EditarProductoScreen> {
                                 }
 
                                 return DropdownButtonFormField<String>(
+                                  isExpanded: true,
                                   initialValue: categorias.any((c) => c.id == _categoriaSeleccionadaId)
                                       ? _categoriaSeleccionadaId
                                       : null,

@@ -6,6 +6,7 @@ import '../../providers/auth_provider.dart';
 import '../../services/auth_service.dart';
 import '../../utils/responsive.dart';
 import '../crm/menu_grid_screen.dart';
+import '../sysadmin/sysadmin_wrapper.dart';
 import 'recuperar_password_screen.dart';
 import 'registro_screen.dart';
 
@@ -41,9 +42,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             contrasena: _contrasenaController.text,
           );
       if (mounted) {
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (_) => const MenuGridScreen()),
-        );
+        final email = FirebaseAuth.instance.currentUser?.email;
+        if (email == 'ocampoe398@gmail.com') {
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(builder: (_) => const SysadminWrapper()),
+          );
+        } else {
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(builder: (_) => const MenuGridScreen()),
+          );
+        }
       }
     } on FirebaseAuthException catch (e) {
       if (mounted) {

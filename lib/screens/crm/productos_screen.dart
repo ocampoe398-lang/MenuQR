@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../models/producto.dart';
@@ -251,7 +251,7 @@ class _ProductosScreenState extends ConsumerState<ProductosScreen> {
                     }
 
                     return ListView.separated(
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                      padding: const EdgeInsets.only(left: 20, right: 20, top: 12, bottom: 80),
                       itemCount: productosFiltrados.length,
                       separatorBuilder: (_, __) => const SizedBox(height: 14),
                       itemBuilder: (context, index) {
@@ -307,6 +307,8 @@ class _ProductosScreenState extends ConsumerState<ProductosScreen> {
                                           Expanded(
                                             child: Text(
                                               prod.nombre,
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
                                               style: TextStyle(
                                                 fontSize: 18,
                                                 fontWeight: FontWeight.bold,
@@ -316,12 +318,17 @@ class _ProductosScreenState extends ConsumerState<ProductosScreen> {
                                               ),
                                             ),
                                           ),
-                                          Text(
-                                            formatPrecio(prod.precioEnCentavos),
-                                            style: const TextStyle(
-                                              fontSize: 18,
-                                              fontWeight: FontWeight.w800,
-                                              color: Color(0xFF2E7D32),
+                                          const SizedBox(width: 8),
+                                          Flexible(
+                                            child: Text(
+                                              formatPrecio(prod.precioEnCentavos),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: const TextStyle(
+                                                fontSize: 18,
+                                                fontWeight: FontWeight.w800,
+                                                color: Color(0xFF2E7D32),
+                                              ),
                                             ),
                                           ),
                                         ],
@@ -366,16 +373,20 @@ class _ProductosScreenState extends ConsumerState<ProductosScreen> {
 
                                       // Fila de acciones (EDITAR / BORRAR / DISPONIBLE)
                                       Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                         children: [
                                           Row(
                                             mainAxisSize: MainAxisSize.min,
                                             children: [
-                                              Switch(
-                                                value: prod.disponible,
-                                                activeThumbColor: const Color(0xFF2E7D32),
-                                                onChanged: _procesando
-                                                    ? null
-                                                    : (val) => _toggleDisponible(prod, val),
+                                              Transform.scale(
+                                                scale: 0.8,
+                                                child: Switch(
+                                                  value: prod.disponible,
+                                                  activeThumbColor: const Color(0xFF2E7D32),
+                                                  onChanged: _procesando
+                                                      ? null
+                                                      : (val) => _toggleDisponible(prod, val),
+                                                ),
                                               ),
                                               Text(
                                                 prod.disponible ? 'Disponible' : 'Agotado',
@@ -389,53 +400,45 @@ class _ProductosScreenState extends ConsumerState<ProductosScreen> {
                                               ),
                                             ],
                                           ),
-                                          const Spacer(),
-                                          OutlinedButton(
-                                            style: OutlinedButton.styleFrom(
-                                              padding: const EdgeInsets.symmetric(
-                                                horizontal: 14,
-                                                vertical: 8,
+                                          Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              IconButton(
+                                                icon: const Icon(Icons.edit_outlined),
+                                                color: Colors.blue.shade700,
+                                                iconSize: 22,
+                                                constraints: const BoxConstraints(
+                                                  minWidth: 32,
+                                                  minHeight: 32,
+                                                ),
+                                                padding: EdgeInsets.zero,
+                                                onPressed: _procesando
+                                                    ? null
+                                                    : () {
+                                                        Navigator.of(context).push(
+                                                          MaterialPageRoute(
+                                                            builder: (_) => EditarProductoScreen(
+                                                              producto: prod,
+                                                            ),
+                                                          ),
+                                                        );
+                                                      },
                                               ),
-                                            ),
-                                            onPressed: _procesando
-                                                ? null
-                                                : () {
-                                                    Navigator.of(context).push(
-                                                      MaterialPageRoute(
-                                                        builder: (_) => EditarProductoScreen(
-                                                          producto: prod,
-                                                        ),
-                                                      ),
-                                                    );
-                                                  },
-                                            child: const Text(
-                                              'EDITAR',
-                                              style: TextStyle(
-                                                fontWeight: FontWeight.bold,
-                                                fontSize: 12,
+                                              const SizedBox(width: 8),
+                                              IconButton(
+                                                icon: const Icon(Icons.delete_outline),
+                                                color: Colors.red.shade700,
+                                                iconSize: 22,
+                                                constraints: const BoxConstraints(
+                                                  minWidth: 32,
+                                                  minHeight: 32,
+                                                ),
+                                                padding: EdgeInsets.zero,
+                                                onPressed: _procesando
+                                                    ? null
+                                                    : () => _eliminarProducto(prod),
                                               ),
-                                            ),
-                                          ),
-                                          const SizedBox(width: 8),
-                                          OutlinedButton(
-                                            style: OutlinedButton.styleFrom(
-                                              foregroundColor: Colors.red.shade700,
-                                              side: BorderSide(color: Colors.red.shade200),
-                                              padding: const EdgeInsets.symmetric(
-                                                horizontal: 14,
-                                                vertical: 8,
-                                              ),
-                                            ),
-                                            onPressed: _procesando
-                                                ? null
-                                                : () => _eliminarProducto(prod),
-                                            child: const Text(
-                                              'BORRAR',
-                                              style: TextStyle(
-                                                fontWeight: FontWeight.bold,
-                                                fontSize: 12,
-                                              ),
-                                            ),
+                                            ],
                                           ),
                                         ],
                                       ),
