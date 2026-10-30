@@ -9,7 +9,7 @@ class FirestoreService {
   // -------------------------------------------------------------
   // ADMINISTRACIÓN GLOBAL
   // -------------------------------------------------------------
-  
+
   /// Retorna todos los usuarios registrados en la plataforma.
   Stream<List<Usuario>> streamTodosLosUsuarios() {
     return _firestore
@@ -17,7 +17,7 @@ class FirestoreService {
         .snapshots()
         .map((snapshot) {
       final usuarios = snapshot.docs.map((doc) => Usuario.fromDoc(doc)).toList();
-      // Ordenamos localmente para que los usuarios antiguos que quizá no 
+      // Ordenamos localmente para que los usuarios antiguos que quizá no
       // tenían bien configurado el campo createdAt no desaparezcan de la lista.
       usuarios.sort((a, b) => b.createdAt.compareTo(a.createdAt));
       return usuarios;
@@ -124,6 +124,19 @@ class FirestoreService {
     await _categoriasRef(uid).doc(categoriaId).delete();
   }
 
+  /// Reordena categorías actualizando el campo 'orden' en lote (batch).
+  Future<void> reordenarCategorias({
+    required String uid,
+    required List<Categoria> categorias,
+  }) async {
+    final batch = _firestore.batch();
+    for (int i = 0; i < categorias.length; i++) {
+      final ref = _categoriasRef(uid).doc(categorias[i].id);
+      batch.update(ref, {'orden': i});
+    }
+    await batch.commit();
+  }
+
   // -------------------------------------------------------------
   // PRODUCTOS
   // -------------------------------------------------------------
@@ -218,5 +231,61 @@ class FirestoreService {
     required String productoId,
   }) async {
     await _productosRef(uid).doc(productoId).delete();
+  }
+
+  /// Reordena productos actualizando el campo 'orden' en lote (batch).
+  /// Recibe la lista ya reordenada y asigna índices 0, 1, 2...
+  Future<void> reordenarProductos({
+    required String uid,
+    required List<Producto> productos,
+  }) async {
+    final batch = _firestore.batch();
+    for (int i = 0; i < productos.length; i++) {
+      final ref = _productosRef(uid).doc(productos[i].id);
+      batch.update(ref, {'orden': i});
+    }
+    await batch.commit();
+  }
+
+  // -------------------------------------------------------------
+  // PERFIL DE USUARIO
+  // -------------------------------------------------------------
+
+  /// Retorna un Stream con el perfil del usuario logueado en tiempo real.
+  Stream<Usuario?> streamPerfil(String uid) {
+    return _firestore
+        .collection('usuarios')
+        .doc(uid)
+        .snapshots()
+        .map((doc) => doc.exists ? Usuario.fromDoc(doc) : null);
+  }
+
+  /// Actualiza los campos editables del perfil del usuario.
+  Future<void> actualizarPerfil({
+    required String uid,
+    String? nombre,
+    String? nombreNegocio,
+    String? logoUrl,
+    String? eslogan,
+    String? instagramUrl,
+    String? mapsUrl,
+    String? wifiRed,
+    String? wifiPassword,
+    String? temaCarta,
+  }) async {
+    final data = <String, dynamic>{};
+    if (nombre != null) data['nombre'] = nombre.trim();
+    if (nombreNegocio != null) data['nombreNegocio'] = nombreNegocio.trim();
+    if (logoUrl != null) data['logoUrl'] = logoUrl;
+    if (eslogan != null) data['eslogan'] = eslogan.trim();
+    if (instagramUrl != null) data['instagramUrl'] = instagramUrl.trim();
+    if (mapsUrl != null) data['mapsUrl'] = mapsUrl.trim();
+    if (wifiRed != null) data['wifiRed'] = wifiRed.trim();
+    if (wifiPassword != null) data['wifiPassword'] = wifiPassword.trim();
+    if (temaCarta != null) data['temaCarta'] = temaCarta.trim();
+
+    if (data.isNotEmpty) {
+      await _firestore.collection('usuarios').doc(uid).update(data);
+    }
   }
 }
