@@ -1,11 +1,11 @@
 {
-    "name": "menu_qr",
-    "short_name": "menu_qr",
+    "name": "MenuQR — Menú Digital",
+    "short_name": "MenuQR",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#F7F4EF",
+    "theme_color": "#3A4D39",
+    "description": "Menú digital interactivo para bares y restaurantes.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

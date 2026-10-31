@@ -65,6 +65,12 @@ usuarios/{uid}
   ├─ email: string
   ├─ nombreNegocio: string
   ├─ logoUrl: string
+  ├─ eslogan: string        // frase corta opcional bajo el nombre (máx 60 caracteres)
+  ├─ instagramUrl: string   // URL opcional del perfil de Instagram del local
+  ├─ mapsUrl: string        // URL opcional de Google Maps del local
+  ├─ wifiRed: string        // nombre de red Wi-Fi opcional para clientes en mesa
+  ├─ wifiPassword: string   // contraseña de Wi-Fi opcional para clientes en mesa
+  ├─ temaCarta: string      // estilo de carta pública: 'estandar' | 'noir' | 'sakura' | 'shibuya'
   ├─ createdAt: timestamp
   ├─ activo: bool           // true = cuenta activa; false = suspendida por admin o plan vencido
   ├─ plan: string           // 'free' | 'pro' — base para monetización futura, NO implementar lógica en el MVP

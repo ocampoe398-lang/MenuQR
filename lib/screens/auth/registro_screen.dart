@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../providers/auth_provider.dart';
 import '../../services/auth_service.dart';
+import '../../utils/japandi_theme.dart';
 import '../../utils/responsive.dart';
 import '../crm/menu_grid_screen.dart';
 
@@ -55,7 +56,7 @@ class _RegistroScreenState extends ConsumerState<RegistroScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(AuthService.mensajeDeError(e.code)),
-            backgroundColor: Colors.red.shade700,
+            backgroundColor: JapandiColors.terracottaError,
           ),
         );
       }
@@ -64,7 +65,7 @@ class _RegistroScreenState extends ConsumerState<RegistroScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Error al registrarse: $e'),
-            backgroundColor: Colors.red.shade700,
+            backgroundColor: JapandiColors.terracottaError,
           ),
         );
       }
@@ -76,157 +77,245 @@ class _RegistroScreenState extends ConsumerState<RegistroScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: JapandiColors.hinokiPaper,
       appBar: AppBar(
-        title: const Text('Crear cuenta'),
+        title: const Text('Crear cuenta de local'),
         centerTitle: true,
       ),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
             child: ConstrainedBox(
               constraints: BoxConstraints(
-                maxWidth: esWeb ? 400 : double.infinity,
+                maxWidth: esWeb ? 420 : double.infinity,
               ),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      'Registrá tu negocio',
-                      style:
-                          Theme.of(context).textTheme.headlineSmall?.copyWith(
-                                fontWeight: FontWeight.bold,
+              child: Container(
+                padding: EdgeInsets.all(esWeb ? 32 : 24),
+                decoration: BoxDecoration(
+                  color: JapandiColors.ceramicWhite,
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: JapandiColors.stoneBorder),
+                  boxShadow: [
+                    BoxShadow(
+                      color: JapandiColors.sumiInk.withValues(alpha: 0.04),
+                      blurRadius: 24,
+                      offset: const Offset(0, 8),
+                    ),
+                  ],
+                ),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: JapandiColors.matchaSoft,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.auto_awesome_outlined,
+                                size: 15, color: JapandiColors.deepMoss),
+                            SizedBox(width: 6),
+                            Text(
+                              '7 días de prueba sin cargo',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: JapandiColors.deepMoss,
                               ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Creá tu menú digital gratis',
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: Theme.of(context)
-                                .colorScheme
-                                .onSurfaceVariant,
-                          ),
-                    ),
-                    const SizedBox(height: 32),
-                    // Nombre personal
-                    TextFormField(
-                      controller: _nombreController,
-                      textInputAction: TextInputAction.next,
-                      textCapitalization: TextCapitalization.words,
-                      decoration: const InputDecoration(
-                        labelText: 'Tu nombre',
-                        prefixIcon: Icon(Icons.person_outlined),
-                        border: OutlineInputBorder(),
-                      ),
-                      validator: (valor) {
-                        if (valor == null || valor.trim().isEmpty) {
-                          return 'Ingresá tu nombre';
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 16),
-                    // Nombre del negocio
-                    TextFormField(
-                      controller: _nombreNegocioController,
-                      textInputAction: TextInputAction.next,
-                      textCapitalization: TextCapitalization.words,
-                      decoration: const InputDecoration(
-                        labelText: 'Nombre del negocio',
-                        prefixIcon: Icon(Icons.store_outlined),
-                        border: OutlineInputBorder(),
-                      ),
-                      validator: (valor) {
-                        if (valor == null || valor.trim().isEmpty) {
-                          return 'Ingresá el nombre de tu negocio';
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 16),
-                    // Email
-                    TextFormField(
-                      controller: _emailController,
-                      keyboardType: TextInputType.emailAddress,
-                      textInputAction: TextInputAction.next,
-                      decoration: const InputDecoration(
-                        labelText: 'Email',
-                        prefixIcon: Icon(Icons.email_outlined),
-                        border: OutlineInputBorder(),
-                      ),
-                      validator: (valor) {
-                        if (valor == null || valor.trim().isEmpty) {
-                          return 'Ingresá tu email';
-                        }
-                        if (!valor.contains('@')) {
-                          return 'El email no es válido';
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 16),
-                    // Contraseña
-                    TextFormField(
-                      controller: _contrasenaController,
-                      obscureText: !_verContrasena,
-                      textInputAction: TextInputAction.done,
-                      onFieldSubmitted: (_) => _registrarse(),
-                      decoration: InputDecoration(
-                        labelText: 'Contraseña',
-                        prefixIcon: const Icon(Icons.lock_outlined),
-                        border: const OutlineInputBorder(),
-                        helperText: 'Mínimo 6 caracteres',
-                        suffixIcon: IconButton(
-                          icon: Icon(
-                            _verContrasena
-                                ? Icons.visibility_off
-                                : Icons.visibility,
-                          ),
-                          onPressed: () => setState(
-                              () => _verContrasena = !_verContrasena),
+                            ),
+                          ],
                         ),
                       ),
-                      validator: (valor) {
-                        if (valor == null || valor.isEmpty) {
-                          return 'Ingresá una contraseña';
-                        }
-                        if (valor.length < 6) {
-                          return 'La contraseña debe tener al menos 6 caracteres';
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 32),
-                    // Botón registrarse
-                    FilledButton(
-                      onPressed: _cargando ? null : _registrarse,
-                      style: FilledButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
+                      const SizedBox(height: 16),
+                      const Text(
+                        'Registrá tu cafetería o restaurante',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                          color: JapandiColors.sumiInk,
+                          letterSpacing: -0.4,
+                        ),
                       ),
-                      child: _cargando
-                          ? const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : const Text(
-                              'Crear cuenta gratis',
-                              style: TextStyle(fontSize: 16),
+                      const SizedBox(height: 6),
+                      const Text(
+                        'Armá tu carta digital y descargá el código QR para tus mesas en minutos.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          color: JapandiColors.bambooGray,
+                          height: 1.35,
+                        ),
+                      ),
+                      const SizedBox(height: 26),
+
+                      // Nombre personal
+                      const Text(
+                        'Tu nombre',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: JapandiColors.sumiInk,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      TextFormField(
+                        controller: _nombreController,
+                        textInputAction: TextInputAction.next,
+                        textCapitalization: TextCapitalization.words,
+                        decoration: const InputDecoration(
+                          hintText: 'Ej: Sofía Martínez',
+                          prefixIcon: Icon(Icons.person_outline_rounded, size: 20),
+                        ),
+                        validator: (valor) {
+                          if (valor == null || valor.trim().isEmpty) {
+                            return 'Ingresá tu nombre';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 16),
+
+                      // Nombre del negocio
+                      const Text(
+                        'Nombre del local',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: JapandiColors.sumiInk,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      TextFormField(
+                        controller: _nombreNegocioController,
+                        textInputAction: TextInputAction.next,
+                        textCapitalization: TextCapitalization.words,
+                        decoration: const InputDecoration(
+                          hintText: 'Ej: Edén Café & Bistró',
+                          prefixIcon:
+                              Icon(Icons.storefront_outlined, size: 20),
+                        ),
+                        validator: (valor) {
+                          if (valor == null || valor.trim().isEmpty) {
+                            return 'Ingresá el nombre de tu negocio';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 16),
+
+                      // Email
+                      const Text(
+                        'Correo electrónico',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: JapandiColors.sumiInk,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      TextFormField(
+                        controller: _emailController,
+                        keyboardType: TextInputType.emailAddress,
+                        textInputAction: TextInputAction.next,
+                        decoration: const InputDecoration(
+                          hintText: 'contacto@tulocal.com',
+                          prefixIcon: Icon(Icons.mail_outline_rounded, size: 20),
+                        ),
+                        validator: (valor) {
+                          if (valor == null || valor.trim().isEmpty) {
+                            return 'Ingresá tu email';
+                          }
+                          if (!valor.contains('@')) {
+                            return 'El email no es válido';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 16),
+
+                      // Contraseña
+                      const Text(
+                        'Contraseña',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: JapandiColors.sumiInk,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      TextFormField(
+                        controller: _contrasenaController,
+                        obscureText: !_verContrasena,
+                        textInputAction: TextInputAction.done,
+                        onFieldSubmitted: (_) => _registrarse(),
+                        decoration: InputDecoration(
+                          hintText: 'Mínimo 6 caracteres',
+                          prefixIcon:
+                              const Icon(Icons.lock_outline_rounded, size: 20),
+                          suffixIcon: IconButton(
+                            icon: Icon(
+                              _verContrasena
+                                  ? Icons.visibility_off_outlined
+                                  : Icons.visibility_outlined,
+                              size: 20,
                             ),
-                    ),
-                    const SizedBox(height: 16),
-                    // Volver al login
-                    TextButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: const Text('¿Ya tenés cuenta? Iniciá sesión'),
-                    ),
-                    const SizedBox(height: 24),
-                  ],
+                            onPressed: () => setState(
+                                () => _verContrasena = !_verContrasena),
+                          ),
+                        ),
+                        validator: (valor) {
+                          if (valor == null || valor.isEmpty) {
+                            return 'Ingresá una contraseña';
+                          }
+                          if (valor.length < 6) {
+                            return 'La contraseña debe tener al menos 6 caracteres';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 28),
+
+                      // Botón registrarse
+                      SizedBox(
+                        height: 50,
+                        child: FilledButton(
+                          onPressed: _cargando ? null : _registrarse,
+                          child: _cargando
+                              ? const SizedBox(
+                                  height: 20,
+                                  width: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : const Text(
+                                  'Crear cuenta gratis',
+                                  style: TextStyle(
+                                    fontSize: 15.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+
+                      // Volver al login
+                      TextButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        child: const Text('¿Ya tenés cuenta? Iniciá sesión'),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

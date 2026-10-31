@@ -1,5 +1,5 @@
-import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -7,6 +7,7 @@ import '../../models/producto.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/categorias_provider.dart';
 import '../../providers/productos_provider.dart';
+import '../../utils/japandi_theme.dart';
 
 class EditarProductoScreen extends ConsumerStatefulWidget {
   final Producto? producto;
@@ -19,7 +20,8 @@ class EditarProductoScreen extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<EditarProductoScreen> createState() => _EditarProductoScreenState();
+  ConsumerState<EditarProductoScreen> createState() =>
+      _EditarProductoScreenState();
 }
 
 class _EditarProductoScreenState extends ConsumerState<EditarProductoScreen> {
@@ -40,7 +42,8 @@ class _EditarProductoScreenState extends ConsumerState<EditarProductoScreen> {
     super.initState();
     final prod = widget.producto;
     _nombreController = TextEditingController(text: prod?.nombre ?? '');
-    _descripcionController = TextEditingController(text: prod?.descripcion ?? '');
+    _descripcionController =
+        TextEditingController(text: prod?.descripcion ?? '');
     _precioController = TextEditingController(
       text: prod != null ? (prod.precioEnCentavos / 100).toStringAsFixed(2) : '',
     );
@@ -77,7 +80,7 @@ class _EditarProductoScreenState extends ConsumerState<EditarProductoScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Error al seleccionar imagen: $e'),
-            backgroundColor: Colors.red.shade700,
+            backgroundColor: JapandiColors.terracottaError,
           ),
         );
       }
@@ -96,7 +99,9 @@ class _EditarProductoScreenState extends ConsumerState<EditarProductoScreen> {
     final uid = ref.read(authServiceProvider).usuarioActual?.uid;
     if (uid == null) return;
 
-    final precioDouble = double.tryParse(_precioController.text.trim().replaceAll(',', '.')) ?? 0;
+    final precioDouble =
+        double.tryParse(_precioController.text.trim().replaceAll(',', '.')) ??
+            0;
     final int precioEnCentavos = (precioDouble * 100).round();
 
     setState(() => _guardando = true);
@@ -152,7 +157,9 @@ class _EditarProductoScreenState extends ConsumerState<EditarProductoScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(esEdicion ? 'Producto actualizado' : 'Producto creado con éxito'),
+            content: Text(
+              esEdicion ? 'Producto actualizado' : 'Producto creado con éxito',
+            ),
           ),
         );
         Navigator.of(context).pop();
@@ -162,7 +169,7 @@ class _EditarProductoScreenState extends ConsumerState<EditarProductoScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Error al guardar producto: $e'),
-            backgroundColor: Colors.red.shade700,
+            backgroundColor: JapandiColors.terracottaError,
           ),
         );
       }
@@ -176,201 +183,290 @@ class _EditarProductoScreenState extends ConsumerState<EditarProductoScreen> {
     final categoriasAsync = ref.watch(categoriasProvider);
 
     return Scaffold(
+      backgroundColor: JapandiColors.hinokiPaper,
       appBar: AppBar(
-        title: Text(esEdicion ? 'Edición de producto' : 'Nuevo producto'),
+        title: Text(esEdicion ? 'Editar producto' : 'Nuevo producto'),
       ),
       body: Stack(
         children: [
           Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 600),
+              constraints: const BoxConstraints(maxWidth: 620),
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // Nombre
-                      TextFormField(
-                        controller: _nombreController,
-                        decoration: const InputDecoration(
-                          labelText: 'NOMBRE',
-                          hintText: 'Ej: Cerveza IPA, Hamburguesa Doble',
-                          border: OutlineInputBorder(),
-                        ),
-                        validator: (v) =>
-                            (v == null || v.trim().isEmpty) ? 'Ingresá el nombre del producto' : null,
-                      ),
-                      const SizedBox(height: 20),
-
-                      // Descripción
-                      TextFormField(
-                        controller: _descripcionController,
-                        maxLines: 3,
-                        decoration: const InputDecoration(
-                          labelText: 'DESCRIPCIÓN',
-                          hintText: 'Detalles, ingredientes, tamaño...',
-                          border: OutlineInputBorder(),
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-
-                      // Botón Subir Foto + con preview
-                      Card(
-                        elevation: 0,
-                        color: Colors.purple.shade50,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          side: BorderSide(color: Colors.purple.shade100),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(16.0),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                child: Container(
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    color: JapandiColors.ceramicWhite,
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(color: JapandiColors.stoneBorder),
+                  ),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // Zona de Fotografía Japandi
+                        Container(
+                          padding: const EdgeInsets.all(18),
+                          decoration: BoxDecoration(
+                            color: JapandiColors.hinokiPaper,
+                            borderRadius: BorderRadius.circular(18),
+                            border:
+                                Border.all(color: JapandiColors.stoneBorder),
+                          ),
                           child: Column(
                             children: [
                               if (_nuevaFotoBytes != null)
                                 ClipRRect(
-                                  borderRadius: BorderRadius.circular(8),
+                                  borderRadius: BorderRadius.circular(14),
                                   child: Image.memory(
                                     _nuevaFotoBytes!,
-                                    height: 140,
+                                    height: 160,
                                     width: double.infinity,
                                     fit: BoxFit.cover,
                                   ),
                                 )
                               else if (_fotoUrlActual.isNotEmpty)
                                 ClipRRect(
-                                  borderRadius: BorderRadius.circular(8),
+                                  borderRadius: BorderRadius.circular(14),
                                   child: Image.network(
                                     _fotoUrlActual,
-                                    height: 140,
+                                    height: 160,
                                     width: double.infinity,
                                     fit: BoxFit.cover,
-                                    errorBuilder: (c, e, s) => Container(
+                                    errorBuilder: (_, __, ___) => Container(
                                       height: 140,
-                                      color: Colors.grey.shade200,
+                                      color: JapandiColors.oatStone,
                                       child: const Center(
-                                        child: Icon(Icons.broken_image, color: Colors.grey, size: 40),
+                                        child: Icon(
+                                          Icons.broken_image_outlined,
+                                          color: JapandiColors.mutedStone,
+                                          size: 38,
+                                        ),
                                       ),
                                     ),
                                   ),
                                 )
                               else
-                                Icon(
-                                  Icons.add_photo_alternate_outlined,
-                                  size: 48,
-                                  color: Colors.purple.shade700,
+                                Container(
+                                  width: 64,
+                                  height: 64,
+                                  decoration: const BoxDecoration(
+                                    color: JapandiColors.matchaSoft,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(
+                                    Icons.add_photo_alternate_outlined,
+                                    size: 30,
+                                    color: JapandiColors.deepMoss,
+                                  ),
                                 ),
                               const SizedBox(height: 12),
-                              OutlinedButton.icon(
-                                style: OutlinedButton.styleFrom(
-                                  foregroundColor: Colors.purple.shade800,
-                                  side: BorderSide(color: Colors.purple.shade300),
+                              Text(
+                                (_nuevaFotoBytes != null ||
+                                        _fotoUrlActual.isNotEmpty)
+                                    ? 'Se mostrará como Tarjeta con Foto en la carta'
+                                    : 'Opcional · Sin foto se verá como Celda Bento Pastel',
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: JapandiColors.bambooGray,
                                 ),
-                                onPressed: _guardando ? null : _seleccionarFoto,
-                                icon: const Icon(Icons.upload),
+                              ),
+                              const SizedBox(height: 12),
+                              OutlinedButton.icon(
+                                onPressed:
+                                    _guardando ? null : _seleccionarFoto,
+                                icon: const Icon(Icons.upload_outlined,
+                                    size: 18),
                                 label: Text(
-                                  (_nuevaFotoBytes != null || _fotoUrlActual.isNotEmpty)
-                                      ? 'CAMBIAR FOTO'
-                                      : 'SUBIR FOTO +',
-                                  style: const TextStyle(fontWeight: FontWeight.bold),
+                                  (_nuevaFotoBytes != null ||
+                                          _fotoUrlActual.isNotEmpty)
+                                      ? 'Cambiar fotografía'
+                                      : 'Subir foto del plato (Opcional)',
                                 ),
                               ),
                             ],
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 24),
+                        const SizedBox(height: 22),
 
-                      // Fila de Precio y Categoría
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Precio
-                          Expanded(
-                            flex: 1,
-                            child: TextFormField(
-                              controller: _precioController,
-                              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                              decoration: const InputDecoration(
-                                labelText: 'PRECIO',
-                                prefixText: '\$ ',
-                                hintText: '0.00',
-                                border: OutlineInputBorder(),
-                              ),
-                              validator: (v) {
-                                if (v == null || v.trim().isEmpty) return 'Ingresá el precio';
-                                final parsed = double.tryParse(v.replaceAll(',', '.'));
-                                if (parsed == null || parsed < 0) return 'Precio no válido';
-                                return null;
-                              },
-                            ),
+                        // Nombre
+                        const Text(
+                          'Nombre del plato o bebida',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: JapandiColors.sumiInk,
                           ),
-                          const SizedBox(width: 16),
+                        ),
+                        const SizedBox(height: 6),
+                        TextFormField(
+                          controller: _nombreController,
+                          textCapitalization: TextCapitalization.sentences,
+                          decoration: const InputDecoration(
+                            hintText:
+                                'Ej: Flat White de Especialidad, Milanesa Napolitana',
+                          ),
+                          validator: (v) => (v == null || v.trim().isEmpty)
+                              ? 'Ingresá el nombre del producto'
+                              : null,
+                        ),
+                        const SizedBox(height: 18),
 
-                          // Categoría
-                          Expanded(
-                            flex: 1,
-                            child: categoriasAsync.when(
-                              loading: () => const Center(child: LinearProgressIndicator()),
-                              error: (_, __) => const Text('Error al cargar categorías'),
-                              data: (categorias) {
-                                if (_categoriaSeleccionadaId == null && categorias.isNotEmpty) {
-                                  _categoriaSeleccionadaId = categorias.first.id;
-                                }
-
-                                return DropdownButtonFormField<String>(
-                                  isExpanded: true,
-                                  initialValue: categorias.any((c) => c.id == _categoriaSeleccionadaId)
-                                      ? _categoriaSeleccionadaId
-                                      : null,
-                                  decoration: const InputDecoration(
-                                    labelText: 'CATEGORÍA',
-                                    border: OutlineInputBorder(),
+                        // Fila de Precio y Categoría
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Precio
+                            Expanded(
+                              flex: 1,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    'Precio',
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
+                                      color: JapandiColors.sumiInk,
+                                    ),
                                   ),
-                                  items: categorias.map((cat) {
-                                    return DropdownMenuItem<String>(
-                                      value: cat.id,
-                                      child: Text(
-                                        cat.nombre,
-                                        overflow: TextOverflow.ellipsis,
+                                  const SizedBox(height: 6),
+                                  TextFormField(
+                                    controller: _precioController,
+                                    keyboardType:
+                                        const TextInputType.numberWithOptions(
+                                      decimal: true,
+                                    ),
+                                    // AGENTS.md §12: Rechazar letras en el campo de precio
+                                    inputFormatters: [
+                                      FilteringTextInputFormatter.allow(
+                                        RegExp(r'[0-9.,]'),
                                       ),
-                                    );
-                                  }).toList(),
-                                  onChanged: (val) {
-                                    setState(() {
-                                      _categoriaSeleccionadaId = val;
-                                    });
-                                  },
-                                  validator: (v) => v == null ? 'Elegí categoría' : null,
-                                );
-                              },
+                                    ],
+                                    decoration: const InputDecoration(
+                                      prefixText: '\$ ',
+                                      hintText: '0.00',
+                                    ),
+                                    validator: (v) {
+                                      if (v == null || v.trim().isEmpty) {
+                                        return 'Ingresá el precio';
+                                      }
+                                      final parsed = double.tryParse(
+                                          v.replaceAll(',', '.'));
+                                      if (parsed == null || parsed < 0) {
+                                        return 'Precio no válido';
+                                      }
+                                      return null;
+                                    },
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 36),
+                            const SizedBox(width: 14),
 
-                      // Botón GUARDAR / GUARDAR CAMBIOS
-                      SizedBox(
-                        height: 52,
-                        child: FilledButton(
-                          style: FilledButton.styleFrom(
-                            backgroundColor: const Color(0xFF2E7D32),
+                            // Categoría
+                            Expanded(
+                              flex: 1,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    'Categoría',
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
+                                      color: JapandiColors.sumiInk,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  categoriasAsync.when(
+                                    loading: () => const Center(
+                                        child: LinearProgressIndicator()),
+                                    error: (_, __) => const Text(
+                                        'Error al cargar categorías'),
+                                    data: (categorias) {
+                                      if (_categoriaSeleccionadaId == null &&
+                                          categorias.isNotEmpty) {
+                                        _categoriaSeleccionadaId =
+                                            categorias.first.id;
+                                      }
+
+                                      return DropdownButtonFormField<String>(
+                                        isExpanded: true,
+                                        value: categorias.any((c) =>
+                                                c.id ==
+                                                _categoriaSeleccionadaId)
+                                            ? _categoriaSeleccionadaId
+                                            : null,
+                                        items: categorias.map((cat) {
+                                          return DropdownMenuItem<String>(
+                                            value: cat.id,
+                                            child: Text(
+                                              cat.nombre,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          );
+                                        }).toList(),
+                                        onChanged: (val) {
+                                          setState(() {
+                                            _categoriaSeleccionadaId = val;
+                                          });
+                                        },
+                                        validator: (v) =>
+                                            v == null ? 'Elegí categoría' : null,
+                                      );
+                                    },
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 18),
+
+                        // Descripción
+                        const Text(
+                          'Descripción (Opcional)',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: JapandiColors.sumiInk,
                           ),
-                          onPressed: _guardando ? null : _guardar,
-                          child: Text(
-                            esEdicion ? 'GUARDAR CAMBIOS' : 'GUARDAR',
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 0.5,
+                        ),
+                        const SizedBox(height: 6),
+                        TextFormField(
+                          controller: _descripcionController,
+                          maxLines: 3,
+                          textCapitalization: TextCapitalization.sentences,
+                          decoration: const InputDecoration(
+                            hintText:
+                                'Ingredientes, notas de cata, guarnición o tamaño...',
+                          ),
+                        ),
+                        const SizedBox(height: 28),
+
+                        // Botón GUARDAR
+                        SizedBox(
+                          height: 50,
+                          child: FilledButton(
+                            onPressed: _guardando ? null : _guardar,
+                            child: Text(
+                              esEdicion
+                                  ? 'Guardar cambios'
+                                  : 'Crear producto en la carta',
+                              style: const TextStyle(
+                                fontSize: 15.5,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 20),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -378,18 +474,29 @@ class _EditarProductoScreenState extends ConsumerState<EditarProductoScreen> {
           ),
           if (_guardando)
             Container(
-              color: Colors.black38,
-              child: const Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    CircularProgressIndicator(color: Colors.white),
-                    SizedBox(height: 16),
-                    Text(
-                      'Guardando producto y sincronizando...',
-                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-                    ),
-                  ],
+              color: JapandiColors.sumiInk.withValues(alpha: 0.4),
+              child: Center(
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 28, vertical: 22),
+                  decoration: BoxDecoration(
+                    color: JapandiColors.ceramicWhite,
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: const Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      CircularProgressIndicator(color: JapandiColors.deepMoss),
+                      SizedBox(height: 16),
+                      Text(
+                        'Guardando producto y sincronizando...',
+                        style: TextStyle(
+                          color: JapandiColors.sumiInk,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

@@ -6,6 +6,7 @@ import 'screens/auth/login_screen.dart';
 import 'screens/crm/menu_grid_screen.dart';
 import 'screens/crm/menu_public_screen.dart';
 import 'screens/sysadmin/sysadmin_wrapper.dart';
+import 'utils/japandi_theme.dart';
 
 class MenuQRApp extends ConsumerWidget {
   const MenuQRApp({super.key});
@@ -15,19 +16,13 @@ class MenuQRApp extends ConsumerWidget {
     final estadoAuth = ref.watch(authStateProvider);
 
     return MaterialApp(
-      title: 'MenuQR',
+      title: 'MenuQR — Carta Digital Gastronómica',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF1B5E20),
-          brightness: Brightness.light,
-        ),
-        useMaterial3: true,
-      ),
+      theme: JapandiTheme.lightTheme,
       onGenerateRoute: (settings) {
         if (settings.name != null) {
           final uri = Uri.parse(settings.name!);
-          
+
           // Menú público
           if (uri.pathSegments.length == 2 && uri.pathSegments.first == 'menu') {
             final uid = uri.pathSegments[1];
@@ -35,9 +30,10 @@ class MenuQRApp extends ConsumerWidget {
               builder: (context) => MenuPublicScreen(uid: uid),
             );
           }
-          
+
           // Portal de Administración Global (Oculto)
-          if (uri.pathSegments.isNotEmpty && uri.pathSegments.first == 'panel-maestro-96x') {
+          if (uri.pathSegments.isNotEmpty &&
+              uri.pathSegments.first == 'panel-maestro-96x') {
             return MaterialPageRoute(
               builder: (context) => const SysadminWrapper(),
             );
@@ -46,15 +42,22 @@ class MenuQRApp extends ConsumerWidget {
         return null;
       },
       home: estadoAuth.when(
-        // Cargando estado de auth (splash implícito)
         loading: () => const Scaffold(
-          body: Center(child: CircularProgressIndicator()),
+          backgroundColor: JapandiColors.hinokiPaper,
+          body: Center(
+            child: CircularProgressIndicator(
+              color: JapandiColors.deepMoss,
+            ),
+          ),
         ),
-        // Error de Firebase
         error: (_, __) => const LoginScreen(),
-        // Ruta según si hay sesión activa
         data: (usuario) {
-            if (usuario == null) return const LoginScreen(); if (usuario.email == 'ocampoe398@gmail.com') return const SysadminWrapper(); return const MenuGridScreen(); },
+          if (usuario == null) return const LoginScreen();
+          if (usuario.email == 'ocampoe398@gmail.com') {
+            return const SysadminWrapper();
+          }
+          return const MenuGridScreen();
+        },
       ),
     );
   }

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../providers/auth_provider.dart';
 import '../../services/auth_service.dart';
+import '../../utils/japandi_theme.dart';
 import '../../utils/responsive.dart';
 
 class RecuperarPasswordScreen extends ConsumerStatefulWidget {
@@ -44,7 +45,7 @@ class _RecuperarPasswordScreenState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(AuthService.mensajeDeError(e.code)),
-            backgroundColor: Colors.red.shade700,
+            backgroundColor: JapandiColors.terracottaError,
           ),
         );
       }
@@ -53,7 +54,7 @@ class _RecuperarPasswordScreenState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Error al enviar el email: $e'),
-            backgroundColor: Colors.red.shade700,
+            backgroundColor: JapandiColors.terracottaError,
           ),
         );
       }
@@ -65,8 +66,9 @@ class _RecuperarPasswordScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: JapandiColors.hinokiPaper,
       appBar: AppBar(
-        title: const Text('Recuperar contraseña'),
+        title: const Text('Recuperar acceso'),
         centerTitle: true,
       ),
       body: SafeArea(
@@ -77,17 +79,25 @@ class _RecuperarPasswordScreenState
               constraints: BoxConstraints(
                 maxWidth: esWeb ? 400 : double.infinity,
               ),
-              child: _emailEnviado
-                  ? _ConfirmacionEnviada(
-                      email: _emailController.text,
-                      onVolver: () => Navigator.of(context).pop(),
-                    )
-                  : _FormularioRecuperar(
-                      formKey: _formKey,
-                      emailController: _emailController,
-                      cargando: _cargando,
-                      onEnviar: _enviarEmail,
-                    ),
+              child: Container(
+                padding: EdgeInsets.all(esWeb ? 32 : 24),
+                decoration: BoxDecoration(
+                  color: JapandiColors.ceramicWhite,
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: JapandiColors.stoneBorder),
+                ),
+                child: _emailEnviado
+                    ? _ConfirmacionEnviada(
+                        email: _emailController.text,
+                        onVolver: () => Navigator.of(context).pop(),
+                      )
+                    : _FormularioRecuperar(
+                        formKey: _formKey,
+                        emailController: _emailController,
+                        cargando: _cargando,
+                        onEnviar: _enviarEmail,
+                      ),
+              ),
             ),
           ),
         ),
@@ -116,38 +126,61 @@ class _FormularioRecuperar extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Icon(
-            Icons.lock_reset,
-            size: 64,
-            color: Theme.of(context).colorScheme.primary,
+          Center(
+            child: Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(
+                color: JapandiColors.yuzuSoft,
+                shape: BoxShape.circle,
+                border: Border.all(color: JapandiColors.yuzuCream, width: 1.5),
+              ),
+              child: const Icon(
+                Icons.lock_reset_rounded,
+                size: 30,
+                color: JapandiColors.deepMoss,
+              ),
+            ),
           ),
-          const SizedBox(height: 16),
-          Text(
-            'Recuperar contraseña',
+          const SizedBox(height: 18),
+          const Text(
+            'Restablecer contraseña',
             textAlign: TextAlign.center,
-            style: Theme.of(context)
-                .textTheme
-                .headlineSmall
-                ?.copyWith(fontWeight: FontWeight.bold),
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w800,
+              color: JapandiColors.sumiInk,
+              letterSpacing: -0.4,
+            ),
           ),
           const SizedBox(height: 8),
-          Text(
-            'Te enviamos un link para restablecer tu contraseña.',
+          const Text(
+            'Ingresá el correo de tu local y te enviaremos un enlace seguro para crear una nueva contraseña.',
             textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
+            style: TextStyle(
+              fontSize: 13.5,
+              color: JapandiColors.bambooGray,
+              height: 1.4,
+            ),
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: 28),
+          const Text(
+            'Correo electrónico',
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: JapandiColors.sumiInk,
+            ),
+          ),
+          const SizedBox(height: 6),
           TextFormField(
             controller: emailController,
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.done,
             onFieldSubmitted: (_) => onEnviar(),
             decoration: const InputDecoration(
-              labelText: 'Email',
-              prefixIcon: Icon(Icons.email_outlined),
-              border: OutlineInputBorder(),
+              hintText: 'ejemplo@tucafeteria.com',
+              prefixIcon: Icon(Icons.mail_outline_rounded, size: 20),
             ),
             validator: (valor) {
               if (valor == null || valor.trim().isEmpty) {
@@ -160,24 +193,27 @@ class _FormularioRecuperar extends StatelessWidget {
             },
           ),
           const SizedBox(height: 24),
-          FilledButton(
-            onPressed: cargando ? null : onEnviar,
-            style: FilledButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 16),
-            ),
-            child: cargando
-                ? const SizedBox(
-                    height: 20,
-                    width: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
+          SizedBox(
+            height: 50,
+            child: FilledButton(
+              onPressed: cargando ? null : onEnviar,
+              child: cargando
+                  ? const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
+                  : const Text(
+                      'Enviar enlace de recuperación',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
-                  )
-                : const Text(
-                    'Enviar link de recuperación',
-                    style: TextStyle(fontSize: 16),
-                  ),
+            ),
           ),
         ],
       ),
@@ -199,35 +235,52 @@ class _ConfirmacionEnviada extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Icon(
-          Icons.mark_email_read_outlined,
-          size: 72,
-          color: Colors.green.shade600,
+        Center(
+          child: Container(
+            width: 68,
+            height: 68,
+            decoration: BoxDecoration(
+              color: JapandiColors.matchaSoft,
+              shape: BoxShape.circle,
+              border: Border.all(color: JapandiColors.matchaMist, width: 1.5),
+            ),
+            child: const Icon(
+              Icons.mark_email_read_outlined,
+              size: 32,
+              color: JapandiColors.deepMoss,
+            ),
+          ),
         ),
-        const SizedBox(height: 16),
-        Text(
-          '¡Email enviado!',
+        const SizedBox(height: 18),
+        const Text(
+          '¡Enlace enviado!',
           textAlign: TextAlign.center,
-          style: Theme.of(context)
-              .textTheme
-              .headlineSmall
-              ?.copyWith(fontWeight: FontWeight.bold),
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+            color: JapandiColors.sumiInk,
+          ),
         ),
         const SizedBox(height: 8),
         Text(
           'Revisá tu bandeja de entrada en\n$email',
           textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-        ),
-        const SizedBox(height: 32),
-        FilledButton(
-          onPressed: onVolver,
-          style: FilledButton.styleFrom(
-            padding: const EdgeInsets.symmetric(vertical: 16),
+          style: const TextStyle(
+            fontSize: 14,
+            color: JapandiColors.bambooGray,
+            height: 1.4,
           ),
-          child: const Text('Volver al login', style: TextStyle(fontSize: 16)),
+        ),
+        const SizedBox(height: 28),
+        SizedBox(
+          height: 50,
+          child: FilledButton(
+            onPressed: onVolver,
+            child: const Text(
+              'Volver al inicio de sesión',
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+            ),
+          ),
         ),
       ],
     );

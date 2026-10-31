@@ -8,8 +8,8 @@ class MercadoPagoService {
   static const String accessToken = 'APP_USR-1949897607528139-101101-2c64e7923cc56780480979b4170a6763-546093232';
   static const String publicKey = 'APP_USR-50870ef6-b941-4595-9d11-cf63821956fa';
   
-  /// Precio mensual del Plan Full en pesos argentinos (ARS) para prueba real
-  static const double precioMensual = 100.0;
+  /// Precio mensual del Plan Full en pesos argentinos (ARS)
+  static const double precioMensual = 2000.0;
 
   /// Crea una preferencia de pago en la API de Mercado Pago
   /// y devuelve el link oficial de checkout real (init_point).

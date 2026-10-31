@@ -6,6 +6,12 @@ class Usuario {
   final String email;
   final String nombreNegocio;
   final String logoUrl;
+  final String eslogan;
+  final String instagramUrl;
+  final String mapsUrl;
+  final String wifiRed;
+  final String wifiPassword;
+  final String temaCarta; // 'estandar' | 'noir' | 'sakura' | 'shibuya'
   final DateTime createdAt;
   final bool activo;
   final String plan; // 'free' | 'pro'
@@ -17,6 +23,12 @@ class Usuario {
     required this.email,
     required this.nombreNegocio,
     required this.logoUrl,
+    this.eslogan = '',
+    this.instagramUrl = '',
+    this.mapsUrl = '',
+    this.wifiRed = '',
+    this.wifiPassword = '',
+    this.temaCarta = 'estandar',
     required this.createdAt,
     required this.activo,
     required this.plan,
@@ -28,9 +40,11 @@ class Usuario {
     final datos = doc.data() as Map<String, dynamic>;
     final planRaw = datos['plan'] as String? ?? 'prueba';
     final planFinal = (planRaw == 'free') ? 'prueba' : planRaw;
-    final fechaCreacion = (datos['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now();
-    final fechaVencimiento = (datos['planVencimiento'] as Timestamp?)?.toDate() ??
-        fechaCreacion.add(const Duration(days: 7));
+    final fechaCreacion =
+        (datos['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now();
+    final fechaVencimiento =
+        (datos['planVencimiento'] as Timestamp?)?.toDate() ??
+            fechaCreacion.add(const Duration(days: 7));
 
     return Usuario(
       uid: doc.id,
@@ -38,6 +52,12 @@ class Usuario {
       email: datos['email'] as String? ?? '',
       nombreNegocio: datos['nombreNegocio'] as String? ?? '',
       logoUrl: datos['logoUrl'] as String? ?? '',
+      eslogan: datos['eslogan'] as String? ?? '',
+      instagramUrl: datos['instagramUrl'] as String? ?? '',
+      mapsUrl: datos['mapsUrl'] as String? ?? '',
+      wifiRed: datos['wifiRed'] as String? ?? '',
+      wifiPassword: datos['wifiPassword'] as String? ?? '',
+      temaCarta: datos['temaCarta'] as String? ?? 'estandar',
       createdAt: fechaCreacion,
       activo: datos['activo'] as bool? ?? true,
       plan: planFinal,
@@ -52,6 +72,12 @@ class Usuario {
       'email': email,
       'nombreNegocio': nombreNegocio,
       'logoUrl': logoUrl,
+      'eslogan': eslogan,
+      'instagramUrl': instagramUrl,
+      'mapsUrl': mapsUrl,
+      'wifiRed': wifiRed,
+      'wifiPassword': wifiPassword,
+      'temaCarta': temaCarta,
       'createdAt': Timestamp.fromDate(createdAt),
       'activo': activo,
       'plan': plan,
@@ -66,6 +92,12 @@ class Usuario {
     String? email,
     String? nombreNegocio,
     String? logoUrl,
+    String? eslogan,
+    String? instagramUrl,
+    String? mapsUrl,
+    String? wifiRed,
+    String? wifiPassword,
+    String? temaCarta,
     bool? activo,
     String? plan,
     DateTime? planVencimiento,
@@ -76,6 +108,12 @@ class Usuario {
       email: email ?? this.email,
       nombreNegocio: nombreNegocio ?? this.nombreNegocio,
       logoUrl: logoUrl ?? this.logoUrl,
+      eslogan: eslogan ?? this.eslogan,
+      instagramUrl: instagramUrl ?? this.instagramUrl,
+      mapsUrl: mapsUrl ?? this.mapsUrl,
+      wifiRed: wifiRed ?? this.wifiRed,
+      wifiPassword: wifiPassword ?? this.wifiPassword,
+      temaCarta: temaCarta ?? this.temaCarta,
       createdAt: createdAt,
       activo: activo ?? this.activo,
       plan: plan ?? this.plan,
