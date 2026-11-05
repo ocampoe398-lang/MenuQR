@@ -65,6 +65,7 @@ usuarios/{uid}
   ├─ email: string
   ├─ nombreNegocio: string
   ├─ logoUrl: string
+  ├─ whatsappNumero: string // número de WhatsApp obligatorio en el perfil para consultas y pedidos
   ├─ eslogan: string        // frase corta opcional bajo el nombre (máx 60 caracteres)
   ├─ instagramUrl: string   // URL opcional del perfil de Instagram del local
   ├─ mapsUrl: string        // URL opcional de Google Maps del local
