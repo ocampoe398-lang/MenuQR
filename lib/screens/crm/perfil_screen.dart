@@ -22,6 +22,7 @@ class _PerfilScreenState extends ConsumerState<PerfilScreen> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nombreCtrl;
   late final TextEditingController _negocioCtrl;
+  late final TextEditingController _whatsappCtrl;
   late final TextEditingController _esloganCtrl;
   late final TextEditingController _instagramCtrl;
   late final TextEditingController _mapsCtrl;
@@ -38,6 +39,7 @@ class _PerfilScreenState extends ConsumerState<PerfilScreen> {
     super.initState();
     _nombreCtrl = TextEditingController(text: widget.perfil.nombre);
     _negocioCtrl = TextEditingController(text: widget.perfil.nombreNegocio);
+    _whatsappCtrl = TextEditingController(text: widget.perfil.whatsappNumero);
     _esloganCtrl = TextEditingController(text: widget.perfil.eslogan);
     _instagramCtrl = TextEditingController(text: widget.perfil.instagramUrl);
     _mapsCtrl = TextEditingController(text: widget.perfil.mapsUrl);
@@ -54,6 +56,7 @@ class _PerfilScreenState extends ConsumerState<PerfilScreen> {
   void dispose() {
     _nombreCtrl.dispose();
     _negocioCtrl.dispose();
+    _whatsappCtrl.dispose();
     _esloganCtrl.dispose();
     _instagramCtrl.dispose();
     _mapsCtrl.dispose();
@@ -123,6 +126,7 @@ class _PerfilScreenState extends ConsumerState<PerfilScreen> {
             uid: uid,
             nombre: _nombreCtrl.text,
             nombreNegocio: _negocioCtrl.text,
+            whatsappNumero: _whatsappCtrl.text,
             eslogan: _esloganCtrl.text,
             instagramUrl: _instagramCtrl.text,
             mapsUrl: _mapsCtrl.text,
@@ -324,6 +328,67 @@ class _PerfilScreenState extends ConsumerState<PerfilScreen> {
                             validator: (v) {
                               if (v == null || v.trim().isEmpty) {
                                 return 'Ingresá el nombre de tu negocio';
+                              }
+                              return null;
+                            },
+                          ),
+                          const SizedBox(height: 20),
+
+                          // --- Número de WhatsApp (OBLIGATORIO) ---
+                          Row(
+                            children: [
+                              const Text(
+                                'Número de contacto por WhatsApp',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: JapandiColors.sumiInk,
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 7,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: JapandiColors.matchaSoft,
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(
+                                    color: JapandiColors.matchaMist,
+                                  ),
+                                ),
+                                child: const Text(
+                                  'Obligatorio',
+                                  style: TextStyle(
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w800,
+                                    color: JapandiColors.deepMoss,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          TextFormField(
+                            controller: _whatsappCtrl,
+                            keyboardType: TextInputType.phone,
+                            decoration: const InputDecoration(
+                              hintText: 'Ej: +54 9 11 2345-6789',
+                              helperText:
+                                  'Se vinculará al botón flotante de WhatsApp y al botón "Solicitar" de cada producto.',
+                              helperMaxLines: 2,
+                              prefixIcon:
+                                  Icon(Icons.chat_bubble_outline_rounded, size: 20),
+                            ),
+                            validator: (v) {
+                              if (v == null || v.trim().isEmpty) {
+                                return 'El número de WhatsApp es obligatorio para tu carta';
+                              }
+                              final soloDigitos =
+                                  v.replaceAll(RegExp(r'[^0-9]'), '');
+                              if (soloDigitos.length < 8) {
+                                return 'Ingresá un número de WhatsApp válido (con código de área)';
                               }
                               return null;
                             },
