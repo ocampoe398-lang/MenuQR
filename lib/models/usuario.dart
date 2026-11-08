@@ -6,6 +6,7 @@ class Usuario {
   final String email;
   final String nombreNegocio;
   final String logoUrl;
+  final String whatsappNumero;
   final String eslogan;
   final String instagramUrl;
   final String mapsUrl;
@@ -23,6 +24,7 @@ class Usuario {
     required this.email,
     required this.nombreNegocio,
     required this.logoUrl,
+    this.whatsappNumero = '',
     this.eslogan = '',
     this.instagramUrl = '',
     this.mapsUrl = '',
@@ -52,6 +54,7 @@ class Usuario {
       email: datos['email'] as String? ?? '',
       nombreNegocio: datos['nombreNegocio'] as String? ?? '',
       logoUrl: datos['logoUrl'] as String? ?? '',
+      whatsappNumero: datos['whatsappNumero'] as String? ?? '',
       eslogan: datos['eslogan'] as String? ?? '',
       instagramUrl: datos['instagramUrl'] as String? ?? '',
       mapsUrl: datos['mapsUrl'] as String? ?? '',
@@ -72,6 +75,7 @@ class Usuario {
       'email': email,
       'nombreNegocio': nombreNegocio,
       'logoUrl': logoUrl,
+      'whatsappNumero': whatsappNumero,
       'eslogan': eslogan,
       'instagramUrl': instagramUrl,
       'mapsUrl': mapsUrl,
@@ -92,6 +96,7 @@ class Usuario {
     String? email,
     String? nombreNegocio,
     String? logoUrl,
+    String? whatsappNumero,
     String? eslogan,
     String? instagramUrl,
     String? mapsUrl,
@@ -108,6 +113,7 @@ class Usuario {
       email: email ?? this.email,
       nombreNegocio: nombreNegocio ?? this.nombreNegocio,
       logoUrl: logoUrl ?? this.logoUrl,
+      whatsappNumero: whatsappNumero ?? this.whatsappNumero,
       eslogan: eslogan ?? this.eslogan,
       instagramUrl: instagramUrl ?? this.instagramUrl,
       mapsUrl: mapsUrl ?? this.mapsUrl,

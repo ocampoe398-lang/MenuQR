@@ -266,6 +266,7 @@ class FirestoreService {
     String? nombre,
     String? nombreNegocio,
     String? logoUrl,
+    String? whatsappNumero,
     String? eslogan,
     String? instagramUrl,
     String? mapsUrl,
@@ -277,6 +278,7 @@ class FirestoreService {
     if (nombre != null) data['nombre'] = nombre.trim();
     if (nombreNegocio != null) data['nombreNegocio'] = nombreNegocio.trim();
     if (logoUrl != null) data['logoUrl'] = logoUrl;
+    if (whatsappNumero != null) data['whatsappNumero'] = whatsappNumero.trim();
     if (eslogan != null) data['eslogan'] = eslogan.trim();
     if (instagramUrl != null) data['instagramUrl'] = instagramUrl.trim();
     if (mapsUrl != null) data['mapsUrl'] = mapsUrl.trim();

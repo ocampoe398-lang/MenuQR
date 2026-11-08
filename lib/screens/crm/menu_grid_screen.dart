@@ -598,6 +598,57 @@ class MenuGridScreen extends ConsumerWidget {
           ),
         ),
 
+        // Aviso si falta configurar el número obligatorio de WhatsApp en el perfil
+        if (perfil.whatsappNumero.trim().isEmpty) ...[
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
+            decoration: BoxDecoration(
+              color: JapandiColors.matchaSoft,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: JapandiColors.matchaMist),
+            ),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.chat_bubble_outline_rounded,
+                  color: JapandiColors.deepMoss,
+                  size: 20,
+                ),
+                const SizedBox(width: 12),
+                const Expanded(
+                  child: Text(
+                    'Agregá tu número de WhatsApp en Perfil del Negocio para habilitar el botón "Solicitar" y el contacto directo en tu carta.',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: JapandiColors.sumiInk,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: JapandiColors.ceramicWhite,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
+                  ),
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => PerfilScreen(perfil: perfil),
+                      ),
+                    );
+                  },
+                  child: const Text('Completar WhatsApp'),
+                ),
+              ],
+            ),
+          ),
+        ],
+
         // 2. Banner de Período de Prueba Activo (en Yuzu / Sakura Japandi)
         if (perfil.plan == 'prueba' || perfil.plan == 'free') ...[
           const SizedBox(height: 14),

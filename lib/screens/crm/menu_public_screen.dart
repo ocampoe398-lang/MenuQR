@@ -94,12 +94,55 @@ class _MenuPublicScreenState extends ConsumerState<MenuPublicScreen> {
     }
   }
 
+  Future<void> _abrirWhatsApp({
+    required String numeroRaw,
+    required String nombreNegocio,
+    Producto? producto,
+  }) async {
+    final digitos = numeroRaw
+        .replaceAll(RegExp(r'[^0-9]'), '')
+        .replaceFirst(RegExp(r'^0+'), '');
+
+    if (digitos.isEmpty) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Este local aún no configuró su número de WhatsApp en su perfil.',
+            ),
+          ),
+        );
+      }
+      return;
+    }
+
+    final String mensaje = producto != null
+        ? '¡Hola $nombreNegocio! Quería solicitar: *${producto.nombre}* (${formatPrecio(producto.precioEnCentavos)}).'
+        : '¡Hola $nombreNegocio! Estuve viendo su carta digital y quería hacerles una consulta.';
+
+    final uri = Uri.parse(
+      'https://wa.me/$digitos?text=${Uri.encodeComponent(mensaje)}',
+    );
+
+    try {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('No se pudo abrir WhatsApp')),
+        );
+      }
+    }
+  }
+
   void _mostrarDetallePlato(
     BuildContext context,
     Producto prod,
     String nombreCategoria,
-    CartaThemePalette tema,
-  ) {
+    CartaThemePalette tema, {
+    required String whatsappNumero,
+    required String nombreNegocio,
+  }) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -357,6 +400,63 @@ class _MenuPublicScreenState extends ConsumerState<MenuPublicScreen> {
                           ],
                         ),
                       ),
+
+                      const SizedBox(height: 18),
+
+                      // Botón grande "Solicitar" por WhatsApp en la tarjeta seleccionada (sin precio repetido y con verde mate accesible WCAG AAA)
+                      SizedBox(
+                        width: double.infinity,
+                        height: 52,
+                        child: FilledButton(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: const Color(0xFF1F7A4C),
+                            foregroundColor: Colors.white,
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                              side: tema.esShibuya
+                                  ? BorderSide(
+                                      color: tema.border,
+                                      width: tema.borderWidth,
+                                    )
+                                  : BorderSide.none,
+                            ),
+                          ),
+                          onPressed: () {
+                            Navigator.of(ctx).pop();
+                            _abrirWhatsApp(
+                              numeroRaw: whatsappNumero,
+                              nombreNegocio: nombreNegocio,
+                              producto: prod,
+                            );
+                          },
+                          child: const Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CustomPaint(
+                                  painter: _WhatsAppLogoPainter(
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                              SizedBox(width: 10),
+                              Text(
+                                'Solicitar',
+                                style: TextStyle(
+                                  fontFamily: kFontDisplay,
+                                  fontSize: 16.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: Colors.white,
+                                  letterSpacing: 0.25,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -365,6 +465,69 @@ class _MenuPublicScreenState extends ConsumerState<MenuPublicScreen> {
           ),
         );
       },
+    );
+  }
+
+  /// Botón flotante circular de WhatsApp (solo ícono, compacto y con verde mate accesible) en la esquina inferior derecha.
+  Widget _buildFloatingWhatsAppButton({
+    required CartaThemePalette tema,
+    required String whatsappNumero,
+    required String nombreNegocio,
+  }) {
+    return Semantics(
+      button: true,
+      label: 'Contactar por WhatsApp con $nombreNegocio',
+      child: Tooltip(
+        message: 'Contactar por WhatsApp',
+        child: Container(
+          width: 50,
+          height: 50,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(
+                  alpha: tema.esOscuro ? 0.38 : 0.18,
+                ),
+                blurRadius: 14,
+                offset: const Offset(0, 5),
+              ),
+            ],
+          ),
+          child: Material(
+            color: const Color(0xFF1F7A4C),
+            shape: const CircleBorder(),
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: () => _abrirWhatsApp(
+                numeroRaw: whatsappNumero,
+                nombreNegocio: nombreNegocio,
+              ),
+              child: Container(
+                width: 50,
+                height: 50,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: tema.esShibuya
+                      ? Border.all(color: tema.border, width: tema.borderWidth)
+                      : Border.all(
+                          color: Colors.white.withValues(alpha: 0.28),
+                          width: 1.4,
+                        ),
+                ),
+                alignment: Alignment.center,
+                child: const SizedBox(
+                  width: 24,
+                  height: 24,
+                  child: CustomPaint(
+                    painter: _WhatsAppLogoPainter(color: Colors.white),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -490,9 +653,16 @@ class _MenuPublicScreenState extends ConsumerState<MenuPublicScreen> {
     final mapsUrl = perfil?.mapsUrl ?? '';
     final wifiRed = perfil?.wifiRed ?? '';
     final wifiPassword = perfil?.wifiPassword ?? '';
+    final whatsappNumero = perfil?.whatsappNumero ?? '';
 
     return Scaffold(
       backgroundColor: tema.background,
+      floatingActionButton: _buildFloatingWhatsAppButton(
+        tema: tema,
+        whatsappNumero: whatsappNumero,
+        nombreNegocio: nombreNegocio,
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
       body: Center(
         // AGENTS.md §7: Menú público centrado con max-width 480px
         child: ConstrainedBox(
@@ -509,7 +679,7 @@ class _MenuPublicScreenState extends ConsumerState<MenuPublicScreen> {
             ),
             child: CustomScrollView(
               slivers: [
-                // 1. CABECERA EDITORIAL ASIMÉTRICA (Con Logo, Título Syne, Eslogan y Botones)
+                // 1. CABECERA EDITORIAL ASIMÉTRICA (Con Logo, Título Outfit, Eslogan y Botones)
                 SliverToBoxAdapter(
                   child: _buildAsymmetricEditorialHeader(
                     context,
@@ -551,6 +721,8 @@ class _MenuPublicScreenState extends ConsumerState<MenuPublicScreen> {
                       tema: tema,
                       recomendados: recomendadosConFoto,
                       mapaNombresCat: mapaNombresCat,
+                      whatsappNumero: whatsappNumero,
+                      nombreNegocio: nombreNegocio,
                     ),
                   ),
 
@@ -608,6 +780,8 @@ class _MenuPublicScreenState extends ConsumerState<MenuPublicScreen> {
                                   tema: tema,
                                   prod: itemsConFoto.first,
                                   nombreCategoria: cat.nombre,
+                                  whatsappNumero: whatsappNumero,
+                                  nombreNegocio: nombreNegocio,
                                 ),
                                 if (itemsConFoto.length > 1)
                                   _buildBentoSquareGrid2x2(
@@ -615,6 +789,8 @@ class _MenuPublicScreenState extends ConsumerState<MenuPublicScreen> {
                                     tema: tema,
                                     platos: itemsConFoto.skip(1).toList(),
                                     nombreCategoria: cat.nombre,
+                                    whatsappNumero: whatsappNumero,
+                                    nombreNegocio: nombreNegocio,
                                   ),
                               ],
 
@@ -626,6 +802,8 @@ class _MenuPublicScreenState extends ConsumerState<MenuPublicScreen> {
                                   itemsSinFoto: itemsSinFoto,
                                   nombreCategoria: cat.nombre,
                                   tieneFotosArriba: itemsConFoto.isNotEmpty,
+                                  whatsappNumero: whatsappNumero,
+                                  nombreNegocio: nombreNegocio,
                                 ),
 
                               const SizedBox(height: 12),
@@ -1255,6 +1433,8 @@ class _MenuPublicScreenState extends ConsumerState<MenuPublicScreen> {
     required CartaThemePalette tema,
     required List<Producto> recomendados,
     required Map<String, String> mapaNombresCat,
+    required String whatsappNumero,
+    required String nombreNegocio,
   }) {
     return Padding(
       padding: const EdgeInsets.only(top: 16, bottom: 6),
@@ -1326,8 +1506,14 @@ class _MenuPublicScreenState extends ConsumerState<MenuPublicScreen> {
                     mapaNombresCat[prod.categoriaId] ?? 'Especialidad';
 
                 return GestureDetector(
-                  onTap: () =>
-                      _mostrarDetallePlato(context, prod, nombreCat, tema),
+                  onTap: () => _mostrarDetallePlato(
+                    context,
+                    prod,
+                    nombreCat,
+                    tema,
+                    whatsappNumero: whatsappNumero,
+                    nombreNegocio: nombreNegocio,
+                  ),
                   child: Container(
                     width: 174,
                     decoration: BoxDecoration(
@@ -1613,6 +1799,8 @@ class _MenuPublicScreenState extends ConsumerState<MenuPublicScreen> {
     required CartaThemePalette tema,
     required Producto prod,
     required String nombreCategoria,
+    required String whatsappNumero,
+    required String nombreNegocio,
   }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -1621,8 +1809,14 @@ class _MenuPublicScreenState extends ConsumerState<MenuPublicScreen> {
         borderRadius: BorderRadius.circular(22),
         child: InkWell(
           borderRadius: BorderRadius.circular(22),
-          onTap: () =>
-              _mostrarDetallePlato(context, prod, nombreCategoria, tema),
+          onTap: () => _mostrarDetallePlato(
+            context,
+            prod,
+            nombreCategoria,
+            tema,
+            whatsappNumero: whatsappNumero,
+            nombreNegocio: nombreNegocio,
+          ),
           child: Container(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(22),
@@ -1783,6 +1977,8 @@ class _MenuPublicScreenState extends ConsumerState<MenuPublicScreen> {
     required CartaThemePalette tema,
     required List<Producto> platos,
     required String nombreCategoria,
+    required String whatsappNumero,
+    required String nombreNegocio,
   }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -1805,7 +2001,13 @@ class _MenuPublicScreenState extends ConsumerState<MenuPublicScreen> {
                   child: InkWell(
                     borderRadius: BorderRadius.circular(18),
                     onTap: () => _mostrarDetallePlato(
-                        context, prod, nombreCategoria, tema),
+                      context,
+                      prod,
+                      nombreCategoria,
+                      tema,
+                      whatsappNumero: whatsappNumero,
+                      nombreNegocio: nombreNegocio,
+                    ),
                     child: Container(
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(18),
@@ -1929,6 +2131,8 @@ class _MenuPublicScreenState extends ConsumerState<MenuPublicScreen> {
     required List<Producto> itemsSinFoto,
     required String nombreCategoria,
     required bool tieneFotosArriba,
+    required String whatsappNumero,
+    required String nombreNegocio,
   }) {
     return Container(
       margin: const EdgeInsets.only(top: 2, bottom: 8),
@@ -2000,7 +2204,13 @@ class _MenuPublicScreenState extends ConsumerState<MenuPublicScreen> {
                     ? const BorderRadius.vertical(bottom: Radius.circular(16.5))
                     : BorderRadius.zero,
                 onTap: () => _mostrarDetallePlato(
-                    context, prod, nombreCategoria, tema),
+                  context,
+                  prod,
+                  nombreCategoria,
+                  tema,
+                  whatsappNumero: whatsappNumero,
+                  nombreNegocio: nombreNegocio,
+                ),
                 child: Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -2447,6 +2657,71 @@ class _InstagramLogoPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _InstagramLogoPainter oldDelegate) {
+    return oldDelegate.color != color;
+  }
+}
+
+/// Dibuja el isotipo vectorial oficial de WhatsApp (globo de diálogo + auricular).
+class _WhatsAppLogoPainter extends CustomPainter {
+  final Color color;
+
+  const _WhatsAppLogoPainter({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    final strokePaint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = w * 0.095
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final fillPaint = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill;
+
+    // Globo de diálogo exterior con cola inferior izquierda
+    final bubblePath = Path();
+    final center = Offset(w * 0.51, h * 0.48);
+    final radius = w * 0.40;
+
+    // Arco circular casi completo dejando abertura abajo a la izquierda para la cola
+    bubblePath.addArc(
+      Rect.fromCircle(center: center, radius: radius),
+      2.48, // ~142 grados (abajo-izquierda)
+      5.52, // ~316 grados de recorrido
+    );
+
+    // Cola puntiaguda característica abajo a la izquierda
+    bubblePath.lineTo(w * 0.11, h * 0.89);
+    bubblePath.lineTo(w * 0.30, h * 0.81);
+    bubblePath.close();
+
+    canvas.drawPath(bubblePath, strokePaint);
+
+    // Auricular telefónico interno inclinado
+    final phonePath = Path()
+      ..moveTo(w * 0.38, h * 0.32)
+      ..quadraticBezierTo(w * 0.33, h * 0.33, w * 0.33, h * 0.40)
+      ..quadraticBezierTo(w * 0.34, h * 0.54, w * 0.47, h * 0.62)
+      ..quadraticBezierTo(w * 0.60, h * 0.69, w * 0.68, h * 0.64)
+      ..quadraticBezierTo(w * 0.72, h * 0.60, w * 0.69, h * 0.56)
+      ..lineTo(w * 0.62, h * 0.52)
+      ..quadraticBezierTo(w * 0.59, h * 0.51, w * 0.57, h * 0.54)
+      ..lineTo(w * 0.54, h * 0.57)
+      ..quadraticBezierTo(w * 0.46, h * 0.53, w * 0.42, h * 0.45)
+      ..lineTo(w * 0.45, h * 0.42)
+      ..quadraticBezierTo(w * 0.47, h * 0.40, w * 0.45, h * 0.37)
+      ..close();
+
+    canvas.drawPath(phonePath, fillPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _WhatsAppLogoPainter oldDelegate) {
     return oldDelegate.color != color;
   }
 }
